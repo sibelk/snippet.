@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snippet Saver</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a1a18;
+      --paper: #f5f2eb;
+      --accent: #c0392b;
+      --muted: #8a8577;
+      --border: #d9d4c7;
+      --highlight: #fef9ef;
+      --green: #2d6a4f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 380px;
+      min-height: 200px;
+      max-height: 560px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 14px 16px 12px;
+      border-bottom: 1.5px solid var(--ink);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      background: var(--ink);
+      color: var(--paper);
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 17px;
+      letter-spacing: -0.3px;
+    }
+
+    .logo span {
+      color: #e07070;
+    }
+
+    .count-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: #8a8880;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--highlight);
+      flex-shrink: 0;
+    }
+
+    .btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      border-radius: 3px;
+      letter-spacing: 0.3px;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .btn.danger:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .btn-export { margin-left: auto; }
+
+    /* ── Search ── */
+    .search-wrap {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 6px 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--ink);
+      border-radius: 3px;
+      outline: none;
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--ink);
+    }
+
+    .search-wrap input::placeholder { color: var(--muted); }
+
+    /* ── List ── */
+    #snippet-list {
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .empty-state .big {
+      font-family: 'DM Serif Display', serif;
+      font-size: 28px;
+      color: var(--border);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .snippet-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      animation: fadeIn 0.2s ease;
+      position: relative;
+      cursor: default;
+    }
+
+    .snippet-item:hover {
+      background: var(--highlight);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .snippet-text {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      margin-bottom: 7px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .snippet-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .snippet-url {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+      text-decoration: none;
+    }
+
+    .snippet-url:hover { color: var(--accent); }
+
+    .snippet-date {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--border);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 2px;
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s;
+    }
+
+    .snippet-item:hover .delete-btn { opacity: 1; }
+    .delete-btn:hover { color: var(--accent); }
+
+    /* ── Scrollbar ── */
+    #snippet-list::-webkit-scrollbar { width: 4px; }
+    #snippet-list::-webkit-scrollbar-track { background: transparent; }
+    #snippet-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Snippet<span>.</span></div>
+  <div class="count-badge" id="count-badge">0 saved</div>
+</header>
+
+<div class="toolbar">
+  <button class="btn" id="export-json">↓ JSON</button>
+  <button class="btn" id="export-csv">↓ CSV</button>
+  <button class="btn danger" id="clear-all" style="margin-left:auto">Clear all</button>
+</div>
+
+<div class="search-wrap">
+  <input type="text" id="search" placeholder="Filter snippets…" />
+</div>
+
+<div id="snippet-list"></div>
+
+<script src="popup.js"></script>
+</body>
+</html>
